@@ -1,0 +1,301 @@
+/* ==========================================================================
+   Calculator — Stylesheet
+   Design concept: a physical desk calculator with a phosphor-green LCD panel.
+   Palette:
+     --case      #24262B  (charcoal calculator body)
+     --panel     #14261D  (deep green-black LCD recess)
+     --lcd-text  #8FE8B0  (phosphor green digits)
+     --key-num   #34363D  (number key face)
+     --key-fn    #3B3E45  (function key face, slightly lighter)
+     --key-op    #E3B23C  (amber operator accent)
+     --key-eq    #4FB6A6  (teal equals accent)
+     --key-clear #C9564F  (muted red for AC/DEL)
+   ========================================================================== */
+
+:root {
+  --case: #24262b;
+  --case-edge: #1a1c20;
+  --panel: #10221a;
+  --panel-edge: #0a1610;
+  --lcd-text: #8fe8b0;
+  --lcd-glow: rgba(143, 232, 176, 0.45);
+  --lcd-history: #4f8f6a;
+
+  --key-num: #34363d;
+  --key-num-hover: #3d4048;
+  --key-fn: #3b3e45;
+  --key-fn-hover: #45484f;
+  --key-op: #e3b23c;
+  --key-op-hover: #edc25a;
+  --key-eq: #4fb6a6;
+  --key-eq-hover: #5cc9b8;
+  --key-clear: #c9564f;
+  --key-clear-hover: #d76b64;
+
+  --text-light: #f1f1ef;
+  --text-muted: #8b8d93;
+
+  --radius-case: 28px;
+  --radius-key: 14px;
+
+  --font-display: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: var(--font-ui);
+  background: radial-gradient(circle at 30% 20%, #34373d 0%, #17181b 65%, #0e0f11 100%);
+  color: var(--text-light);
+}
+
+/* ==========================================================================
+   Calculator case
+   ========================================================================== */
+
+.calculator {
+  width: 100%;
+  max-width: 380px;
+  background: linear-gradient(160deg, var(--case) 0%, var(--case-edge) 100%);
+  border-radius: var(--radius-case);
+  padding: 22px;
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.65),
+    0 2px 0 rgba(255, 255, 255, 0.04) inset,
+    0 -6px 18px rgba(0, 0, 0, 0.35) inset;
+}
+
+/* ==========================================================================
+   Display unit — the LCD-style readout
+   ========================================================================== */
+
+.display-unit {
+  background: linear-gradient(180deg, var(--panel) 0%, var(--panel-edge) 100%);
+  border-radius: 16px;
+  padding: 22px 18px 16px;
+  margin-bottom: 20px;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.4) inset,
+    0 1px 0 rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+}
+
+.display-history {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--lcd-history);
+  min-height: 1.2em;
+  text-align: right;
+  white-space: nowrap;
+  overflow-x: auto;
+  letter-spacing: 0.5px;
+}
+
+.display-screen {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1.1;
+  color: var(--lcd-text);
+  text-align: right;
+  text-shadow: 0 0 12px var(--lcd-glow);
+  white-space: nowrap;
+  overflow-x: auto;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle scanline texture over the whole panel, purely decorative */
+.display-unit::before {
+  content: "";
+}
+
+/* ==========================================================================
+   Keypad grid
+   ========================================================================== */
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+/* ==========================================================================
+   Buttons — base styles shared by every key
+   ========================================================================== */
+
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: var(--radius-key);
+  font-family: var(--font-ui);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-light);
+  padding: 18px 0;
+  cursor: pointer;
+  user-select: none;
+  background: var(--key-num);
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.3),
+    0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--key-num-hover);
+  transform: translateY(-1px);
+}
+
+/* Pressed state — applied on mousedown/touchstart and via keyboard echo */
+.btn:active,
+.btn.is-pressed {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.3),
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--lcd-text);
+  outline-offset: 2px;
+}
+
+/* Number keys */
+.btn-number {
+  background: var(--key-num);
+}
+.btn-number:hover {
+  background: var(--key-num-hover);
+}
+
+/* Function keys: AC, DEL, % */
+.btn-function {
+  background: var(--key-fn);
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+.btn-function:hover {
+  background: var(--key-fn-hover);
+  color: var(--text-light);
+}
+
+.btn-clear,
+.btn-delete {
+  color: var(--key-clear);
+}
+.btn-clear:hover,
+.btn-delete:hover {
+  background: var(--key-clear);
+  color: var(--text-light);
+}
+
+/* Operator keys: + − × ÷ */
+.btn-operator {
+  background: transparent;
+  color: var(--key-op);
+  border: 1.5px solid var(--key-op);
+  font-size: 1.3rem;
+}
+.btn-operator:hover {
+  background: var(--key-op);
+  color: var(--case-edge);
+}
+
+/* Highlight the operator currently selected, for visual feedback */
+.btn-operator.is-active {
+  background: var(--key-op);
+  color: var(--case-edge);
+}
+
+/* Equals key */
+.btn-equals {
+  grid-column: span 1;
+  background: var(--key-eq);
+  color: #0f2c26;
+  font-size: 1.4rem;
+}
+.btn-equals:hover {
+  background: var(--key-eq-hover);
+}
+
+/* Zero key spans two columns like a classic calculator layout */
+.btn-zero {
+  grid-column: span 2;
+}
+
+.keyboard-hint {
+  margin: 18px 2px 2px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.2px;
+}
+
+/* ==========================================================================
+   Responsive adjustments
+   ========================================================================== */
+
+@media (max-width: 420px) {
+  .calculator {
+    max-width: 100%;
+    padding: 16px;
+    border-radius: 22px;
+  }
+
+  .btn {
+    padding: 16px 0;
+    font-size: 1.05rem;
+  }
+
+  .display-screen {
+    font-size: clamp(1.8rem, 10vw, 2.4rem);
+  }
+
+  .keyboard-hint {
+    display: none;
+  }
+}
+
+@media (min-width: 421px) and (max-width: 600px) {
+  .calculator {
+    max-width: 360px;
+  }
+}
+
+/* Larger desktop viewports: slightly roomier keys */
+@media (min-width: 900px) {
+  .calculator {
+    max-width: 400px;
+  }
+
+  .btn {
+    padding: 20px 0;
+    font-size: 1.2rem;
+  }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
